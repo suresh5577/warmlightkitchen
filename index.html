@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>New Year Spin & Win</title>
+
+<style>
+body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  background: #0f172a;
+  font-family: Arial, sans-serif;
+  color: #fff;
+}
+
+/* .wheel-container {
+  position: relative;
+} */
+
+.wheel {
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  border: 8px solid #fff;
+  position: relative;
+  transition: transform 10s ease-out;
+  background: conic-gradient(
+    #f87171 0deg 60deg,
+    #fb923c 60deg 120deg,
+    #facc15 120deg 180deg,
+    #4ade80 180deg 240deg,
+    #38bdf8 240deg 300deg,
+    #a78bfa 300deg 360deg
+  );
+}
+
+.slice-text {
+  position: absolute;
+  width: 50%;
+  top: 50%;
+  left: 50%;
+  transform-origin: 0% 0%;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.arrow {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 30px;
+}
+
+button {
+  margin-top: 30px;
+  padding: 12px 30px;
+  font-size: 18px;
+  font-weight: bold;
+  background: #22c55e;
+  border: none;
+  border-radius: 30px;
+  cursor: pointer;
+}
+
+button:disabled {
+  background: gray;
+}
+
+.popup {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.popup-content {
+  background: #fff;
+  color: #000;
+  padding: 30px;
+  border-radius: 16px;
+  text-align: center;
+  width: 280px;
+}
+
+.popup-content h2 {
+  margin-bottom: 10px;
+}
+
+.back-btn {
+  margin-top: 20px;
+  background: #0f172a;
+  color: #fff;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎉 New Year Spin & Win 🎉</h1>
+
+<div class="wheel-container">
+  <!-- <div class="arrow">⬇️</div> -->
+  <div class="wheel" id="wheel"></div>
+</div>
+
+<button id="spinBtn">SPIN</button>
+
+<div class="popup" id="popup">
+  <div class="popup-content">
+    <h2>🎁 You Won!</h2>
+    <p id="resultText"></p>
+    <button class="back-btn" id="backBtn">Back to Spin</button>
+  </div>
+</div>
+
+<script>
+const wheel = document.getElementById("wheel");
+const spinBtn = document.getElementById("spinBtn");
+const popup = document.getElementById("popup");
+const resultText = document.getElementById("resultText");
+const backBtn = document.getElementById("backBtn");
+
+/* ---- Offers (Biryani = least probability) ---- */
+const offers = [
+  { label: "Drink ", weight: 25 },
+  { label: "Single Joint", weight: 20 },
+  { label: "5% OFF", weight: 20 },
+  { label: "Oops No Prize", weight: 25 },
+  { label: "10% Off", weight: 9 },
+  { label: "🥘 Free Biryani", weight: 1 } // VERY RARE
+];
+
+/* ---- Build weighted array ---- */
+function getWeightedIndex() {
+  const totalWeight = offers.reduce((sum, o) => sum + o.weight, 0);
+  let random = Math.random() * totalWeight;
+
+  for (let i = 0; i < offers.length; i++) {
+    if (random < offers[i].weight) return i;
+    random -= offers[i].weight;
+  }
+  return 0;
+}
+
+/* ---- Add text to wheel ---- */
+offers.forEach((offer, index) => {
+  const text = document.createElement("div");
+  text.className = "slice-text";
+  const angle = (360 / offers.length) * index;
+  text.style.transform = `rotate(${angle}deg) translate(20px, -50%)`;
+  text.innerText = offer.label;
+  wheel.appendChild(text);
+});
+
+spinBtn.addEventListener("click", () => {
+  spinBtn.disabled = true;
+
+  const index = getWeightedIndex();
+  const degreePerSlice = 360 / offers.length;
+  const finalDegree =
+    360 * 5 + index * degreePerSlice + degreePerSlice / 2;
+
+  wheel.style.transform = `rotate(${finalDegree}deg)`;
+
+  setTimeout(() => {
+    resultText.innerText = offers[index].label;
+    popup.style.display = "flex";
+  }, 10000);
+});
+
+backBtn.addEventListener("click", () => {
+  popup.style.display = "none";
+  spinBtn.disabled = false;
+});
+</script>
+
+
+</body>
+</html>
